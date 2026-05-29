@@ -1,3 +1,6 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
 import requests
 import json
 from langchain.agents import create_agent
@@ -5,9 +8,11 @@ from langchain_deepseek import ChatDeepSeek
 from langchain.tools import tool
 
 # ==================== 1. 配置你的 DeepSeek API Key ====================
-DEEPSEEK_API_KEY = "YOUR_OLD_KEY_REMOVED"
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+if not DEEPSEEK_API_KEY:
+    raise ValueError("❌ 错误：未找到API Key！请检查 .env 文件。")
 
-# ==================== 2. 城市坐标字典 ====================
+# ==================== 2. 城市字典 ====================
 CITY_COORDS = {
     "北京": (39.9042, 116.4074),
     "上海": (31.2304, 121.4737),
@@ -19,6 +24,12 @@ CITY_COORDS = {
     "南京": (32.0603, 118.7969),
     "西安": (34.3416, 108.9398),
     "重庆": (29.4316, 106.9123),
+}
+
+CITY_FOOD = {
+    "北京": "烤鸭",
+    "上海": "小笼包",
+    "广州": "肠粉",
 }
 
 # ==================== 3. 定义天气查询工具 ====================
@@ -56,6 +67,16 @@ def get_weather(city: str) -> str:
 
     except Exception as e:
         return f"查询天气失败：{str(e)}"
+    
+
+
+@tool
+def get_food_recommendation(city: str) -> str:
+    """查询指定城市的美食。输入应为城市中文名称，例如：'北京'、'上海'。"""
+    food = CITY_FOOD.get(city)
+    if food is None:
+        return f"抱歉，暂不支持查询 '{city}' 的美食。目前支持的城市有：{', '.join(CITY_FOOD.keys())}"
+    return f"{city}的特色美食是：{food}。"
 
 # ==================== 4. 创建 Agent ====================
 llm = ChatDeepSeek(
@@ -66,8 +87,8 @@ llm = ChatDeepSeek(
 
 agent = create_agent(
     model=llm,
-    tools=[get_weather],
-    system_prompt="你是一个天气助手，请用中文回答。",
+    tools=[get_weather, get_food_recommendation],
+    system_prompt="你是一个生活助手，可以查询天气和美食，请用中文回答。",
 )
 
 # ==================== 5. 带文件存储的记忆功能 ====================

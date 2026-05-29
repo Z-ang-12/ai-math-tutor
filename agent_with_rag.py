@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
+import os
 os.environ['HF_ENDPOINT'] = 'https://hf-mirror.com'
 
 import requests
@@ -11,7 +14,9 @@ from langchain_chroma import Chroma
 from langchain_community.embeddings import HuggingFaceEmbeddings
 
 # ==================== 1. 配置你的 DeepSeek API Key ====================
-DEEPSEEK_API_KEY = "YOUR_OLD_KEY_REMOVED"
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+if not DEEPSEEK_API_KEY:
+    raise ValueError("❌ 错误：未找到API Key！请检查 .env 文件。")
 
 # ==================== 2. 天气工具 ====================
 CITY_COORDS = {

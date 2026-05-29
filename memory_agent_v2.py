@@ -1,3 +1,6 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
 import requests
 import json
 import csv
@@ -6,7 +9,9 @@ from langchain_deepseek import ChatDeepSeek
 from langchain.tools import tool
 
 # 0. 配置你的 DeepSeek API Key
-DEEPSEEK_API_KEY = "YOUR_OLD_KEY_REMOVED"
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+if not DEEPSEEK_API_KEY:
+    raise ValueError("❌ 错误：未找到API Key！请检查 .env 文件。")
 
 # 1. 天气工具 (保持不变)
 CITY_COORDS = {

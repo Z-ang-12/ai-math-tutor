@@ -1,9 +1,14 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
 from langchain.agents import create_agent
 from langchain_deepseek import ChatDeepSeek
 from langchain.tools import tool
 
 # 1. 把你的API Key填在这里
-DEEPSEEK_API_KEY = "YOUR_OLD_KEY_REMOVED"
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+if not DEEPSEEK_API_KEY:
+    raise ValueError("❌ 错误：未找到API Key！请检查 .env 文件。")
 
 @tool
 def calculator(expression: str) -> str:
